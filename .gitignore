@@ -37,3 +37,7 @@ __pycache__/
 *.xdv
 paper/Digital Discovery/ibmdp-rsc-overleaf-20260929c/ibmdp-rsc-main.pdf
 paper/Digital Discovery/ibmdp-rsc-overleaf-20260929c/ibmdp-rsc-ESI.pdf
+paper/Digital Discovery/ibmdp-rsc-submission/ibmdp-rsc-main.pdf
+paper/Digital Discovery/ibmdp-rsc-submission/ibmdp-rsc-ESI.pdf
+paper/Digital Discovery/ibmdp-rsc-submission/toc-entry.pdf
+paper/Digital Discovery/ibmdp-rsc-submission/*.zip
