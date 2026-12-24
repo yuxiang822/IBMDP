@@ -4,23 +4,23 @@ on:
   push:
     branches: [main]
     paths:
+      - 'paper/Digital Discovery/ibmdp-rsc-submission-pathA/**'
       - 'paper/Digital Discovery/ibmdp-rsc-submission/**'
-      - 'paper/Digital Discovery/ibmdp-rsc-overleaf-20260929c/**'
       - '.github/workflows/build-latex.yml'
   pull_request:
     paths:
+      - 'paper/Digital Discovery/ibmdp-rsc-submission-pathA/**'
       - 'paper/Digital Discovery/ibmdp-rsc-submission/**'
-      - 'paper/Digital Discovery/ibmdp-rsc-overleaf-20260929c/**'
       - '.github/workflows/build-latex.yml'
   workflow_dispatch:
 
 jobs:
-  build-rsc-submission:
-    name: Build Official RSC Submission PDFs
+  build-rsc-pathA:
+    name: Build RSC Digital Discovery Submission (Path A)
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: paper/Digital Discovery/ibmdp-rsc-submission
+        working-directory: paper/Digital Discovery/ibmdp-rsc-submission-pathA
 
     steps:
       - name: Checkout repository
@@ -29,15 +29,15 @@ jobs:
       - name: Compile Supplementary Information (pass 1)
         uses: xu-cheng/latex-action@v3
         with:
-          working_directory: paper/Digital Discovery/ibmdp-rsc-submission
+          working_directory: paper/Digital Discovery/ibmdp-rsc-submission-pathA
           root_file: ibmdp-rsc-ESI.tex
           latexmk_use_lualatex: false
           args: -pdf -bibtex -file-line-error -interaction=nonstopmode
 
-      - name: Compile Official RSC Two-Column Main Manuscript
+      - name: Compile Official RSC Two-Column Main Manuscript (Path A)
         uses: xu-cheng/latex-action@v3
         with:
-          working_directory: paper/Digital Discovery/ibmdp-rsc-submission
+          working_directory: paper/Digital Discovery/ibmdp-rsc-submission-pathA
           root_file: ibmdp-rsc-main.tex
           latexmk_use_lualatex: false
           args: -pdf -bibtex -file-line-error -interaction=nonstopmode
@@ -45,7 +45,7 @@ jobs:
       - name: Re-compile Supplementary Information (resolve main cross-refs)
         uses: xu-cheng/latex-action@v3
         with:
-          working_directory: paper/Digital Discovery/ibmdp-rsc-submission
+          working_directory: paper/Digital Discovery/ibmdp-rsc-submission-pathA
           root_file: ibmdp-rsc-ESI.tex
           latexmk_use_lualatex: false
           args: -pdf -bibtex -file-line-error -interaction=nonstopmode -g
@@ -53,7 +53,7 @@ jobs:
       - name: Compile Standalone TOC Entry Sheet
         uses: xu-cheng/latex-action@v3
         with:
-          working_directory: paper/Digital Discovery/ibmdp-rsc-submission
+          working_directory: paper/Digital Discovery/ibmdp-rsc-submission-pathA
           root_file: toc-entry.tex
           latexmk_use_lualatex: false
           args: -pdf -file-line-error -interaction=nonstopmode
@@ -70,12 +70,12 @@ jobs:
           done
           ls -lh ibmdp-rsc-main.pdf ibmdp-rsc-ESI.pdf toc-entry.pdf
 
-      - name: Upload compiled submission PDFs
+      - name: Upload compiled Path A submission PDFs
         uses: actions/upload-artifact@v4
         with:
-          name: digital-discovery-submission-pdfs
+          name: digital-discovery-pathA-pdfs
           retention-days: 90
           path: |
-            paper/Digital Discovery/ibmdp-rsc-submission/ibmdp-rsc-main.pdf
-            paper/Digital Discovery/ibmdp-rsc-submission/ibmdp-rsc-ESI.pdf
-            paper/Digital Discovery/ibmdp-rsc-submission/toc-entry.pdf
+            paper/Digital Discovery/ibmdp-rsc-submission-pathA/ibmdp-rsc-main.pdf
+            paper/Digital Discovery/ibmdp-rsc-submission-pathA/ibmdp-rsc-ESI.pdf
+            paper/Digital Discovery/ibmdp-rsc-submission-pathA/toc-entry.pdf
