@@ -1,0 +1,69 @@
+name: Build Digital Discovery LaTeX PDFs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'paper/Digital Discovery/ibmdp-rsc-overleaf-20260929c/**'
+      - '.github/workflows/build-latex.yml'
+  pull_request:
+    paths:
+      - 'paper/Digital Discovery/ibmdp-rsc-overleaf-20260929c/**'
+      - '.github/workflows/build-latex.yml'
+  workflow_dispatch:
+
+jobs:
+  build-latex:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: paper/Digital Discovery/ibmdp-rsc-overleaf-20260929c
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile Supplementary Information (pass 1)
+        uses: xu-cheng/latex-action@v3
+        with:
+          working_directory: paper/Digital Discovery/ibmdp-rsc-overleaf-20260929c
+          root_file: ibmdp-rsc-ESI.tex
+          latexmk_use_lualatex: false
+          args: -pdf -bibtex -file-line-error -interaction=nonstopmode
+
+      - name: Compile Main Manuscript
+        uses: xu-cheng/latex-action@v3
+        with:
+          working_directory: paper/Digital Discovery/ibmdp-rsc-overleaf-20260929c
+          root_file: ibmdp-rsc-main.tex
+          latexmk_use_lualatex: false
+          args: -pdf -bibtex -file-line-error -interaction=nonstopmode
+
+      - name: Re-compile Supplementary Information (resolve main cross-refs)
+        uses: xu-cheng/latex-action@v3
+        with:
+          working_directory: paper/Digital Discovery/ibmdp-rsc-overleaf-20260929c
+          root_file: ibmdp-rsc-ESI.tex
+          latexmk_use_lualatex: false
+          args: -pdf -bibtex -file-line-error -interaction=nonstopmode -g
+
+      - name: Verify cross-document reference fallbacks and check logs
+        run: |
+          python3 check-xr-fallbacks.py
+          for stem in ibmdp-rsc-main ibmdp-rsc-ESI; do
+            echo "=== Checking ${stem}.log ==="
+            if grep -E "There were undefined references|Warning.*Citation.*undefined|\?\?" "${stem}.log"; then
+              echo "ERROR: Undefined references or citations found in ${stem}.log"
+              exit 1
+            fi
+          done
+          ls -lh ibmdp-rsc-main.pdf ibmdp-rsc-ESI.pdf
+
+      - name: Upload compiled PDFs
+        uses: actions/upload-artifact@v4
+        with:
+          name: digital-discovery-pdfs
+          retention-days: 90
+          path: |
+            paper/Digital Discovery/ibmdp-rsc-overleaf-20260929c/ibmdp-rsc-main.pdf
+            paper/Digital Discovery/ibmdp-rsc-overleaf-20260929c/ibmdp-rsc-ESI.pdf
